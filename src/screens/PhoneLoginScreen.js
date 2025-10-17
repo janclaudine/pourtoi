@@ -1,149 +1,90 @@
-import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-} from 'react-native';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
+// src/screens/PhoneLoginScreen.js
+
+import React, { useState } from 'react';
+import { View, Text, TextInput, Button, Alert, StyleSheet } from 'react-native';
 import { auth } from '../firebaseConfig';
-import { phoneLogin } from '../authProviders';
-import { COLORS, TYPO, SPACING } from '../theme';
+import { 
+  signInWithPhoneNumber, 
+  PhoneAuthProvider, 
+  RecaptchaVerifier 
+} from 'firebase/auth';
 
 export default function PhoneLoginScreen({ navigation }) {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [verificationId, setVerificationId] = useState(null);
-  const [code, setCode] = useState('');
-  const recaptchaVerifier = useRef(null);
-  const [confirmation, setConfirmation] = useState(null);
+  const [verificationCode, setVerificationCode] = useState('');
 
-  const sendVerification = async () => {
-    try {
-      const confirmationResult = await phoneLogin(
-        phoneNumber,
-        recaptchaVerifier.current
+  // Initialize reCAPTCHA verifier (needed for web/Expo dev client)
+  const setupRecaptcha = () => {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(
+        'recaptcha-container',
+        { size: 'invisible' },
+        auth
       );
-      setConfirmation(confirmationResult);
-      setVerificationId(confirmationResult.verificationId);
+    }
+    return window.recaptchaVerifier;
+  };
+
+  const sendCode = async () => {
+    try {
+      const appVerifier = setupRecaptcha();
+      const confirmation = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+      setVerificationId(confirmation.verificationId);
+      Alert.alert('Code sent to ' + phoneNumber);
     } catch (err) {
-      console.error('SMS error:', err);
+      console.error(err);
+      Alert.alert('Error sending code', err.message);
     }
   };
 
   const confirmCode = async () => {
     try {
-      await confirmation.confirm(code);
-      console.log('✅ Phone sign-in success');
-      navigation.replace('Main');
+      const credential = PhoneAuthProvider.credential(verificationId, verificationCode);
+      await auth.signInWithCredential(credential);
+      Alert.alert('Phone authentication successful!');
+      navigation.replace('Main'); // ✅ Navigate to your main screen
     } catch (err) {
-      console.error('❌ Code confirmation error:', err);
+      console.error(err);
+      Alert.alert('Error verifying code', err.message);
     }
   };
 
   return (
     <View style={styles.container}>
-      <FirebaseRecaptchaVerifierModal
-        ref={recaptchaVerifier}
-        firebaseConfig={auth.app.options}
+      <Text style={styles.title}>Phone Login</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="+63 912 345 6789"
+        value={phoneNumber}
+        onChangeText={setPhoneNumber}
+        keyboardType="phone-pad"
       />
 
-      {/* Logo + Title */}
-      <Image
-        source={require('../../assets/pourtoise.png')}
-        style={styles.logo}
-        resizeMode="contain"
-      />
-      <Text style={styles.title}>Sign in with Phone</Text>
+      <Button title="Send Code" onPress={sendCode} />
 
-      {!verificationId ? (
+      {verificationId && (
         <>
           <TextInput
-            placeholder="+63 912 345 6789"
-            value={phoneNumber}
-            onChangeText={setPhoneNumber}
             style={styles.input}
-            placeholderTextColor={COLORS.MUTED}
-            keyboardType="phone-pad"
-          />
-          <TouchableOpacity onPress={sendVerification} style={styles.primary}>
-            <Text style={styles.primaryText}>Send Code</Text>
-          </TouchableOpacity>
-        </>
-      ) : (
-        <>
-          <TextInput
             placeholder="Enter verification code"
-            value={code}
-            onChangeText={setCode}
-            style={styles.input}
-            placeholderTextColor={COLORS.MUTED}
+            value={verificationCode}
+            onChangeText={setVerificationCode}
             keyboardType="number-pad"
           />
-          <TouchableOpacity onPress={confirmCode} style={styles.primary}>
-            <Text style={styles.primaryText}>Confirm Code</Text>
-          </TouchableOpacity>
+          <Button title="Confirm Code" onPress={confirmCode} />
         </>
       )}
 
-      {/* Back to Login link */}
-      <TouchableOpacity style={styles.linkRow} onPress={() => navigation.goBack()}>
-        <Text style={styles.linkText}>Back to Login</Text>
-      </TouchableOpacity>
+      {/* Invisible reCAPTCHA container */}
+      <View id="recaptcha-container" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    justifyContent: 'center', 
-    padding: SPACING.large, 
-    backgroundColor: COLORS.BG 
-  },
-  logo: { 
-    width: 100, 
-    height: 100, 
-    alignSelf: 'center', 
-    marginBottom: 20 
-  },
-  title: {
-    fontFamily: TYPO.DISPLAY, // 👈 pourtoi.ttf
-    fontSize: 22,
-    marginBottom: 20,
-    color: COLORS.TEXT,
-    textAlign: 'center',
-  },
-  input: {
-    backgroundColor: COLORS.SURFACE,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 10,
-    fontFamily: TYPO.UI,
-    color: COLORS.TEXT,
-    marginBottom: SPACING.small,
-  },
-  primary: {
-    backgroundColor: '#000', // 👈 black button
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: SPACING.small,
-  },
-  primaryText: {
-    color: '#fff',
-    fontFamily: TYPO.DISPLAY, // 👈 emphasis font
-    fontSize: 16,
-  },
-  linkRow: {
-    marginTop: 16,
-    alignItems: 'center',
-  },
-  linkText: {
-    color: COLORS.ACCENT,
-    fontFamily: TYPO.DISPLAY, // 👈 emphasis font
-    fontSize: 14,
-    textDecorationLine: 'underline',
-  },
+  container: { flex: 1, justifyContent: 'center', padding: 20 },
+  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20 },
+  input: { borderWidth: 1, borderColor: '#ccc', padding: 10, marginVertical: 10, borderRadius: 5 },
 });

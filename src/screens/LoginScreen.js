@@ -12,6 +12,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import { auth, db, storage } from '../firebaseConfig';
 import * as Google from 'expo-auth-session/providers/google';
 import { emailLogin, guestLogin, googleLogin } from '../authProviders';
 import { COLORS, TYPO, SPACING } from '../theme';

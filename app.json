@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "Pourtoi",
+    "slug": "pourtoi",
+    "owner": "janclaudine",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/pourtoise.png",
+    "splash": {
+      "image": "./assets/pourtoise.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "assets/fonts/*",
+      "assets/*",
+      "**/*"
+    ],
+    "scheme": "pourtoi",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.janclaudine.pourtoi",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.janclaudine.pourtoi",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/pourtoise.png",
+        "backgroundColor": "#ffffff"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "https",
+              "host": "pourtoi-app.firebaseapp.com",
+              "pathPrefix": "/finishSignIn"
+            },
+            {
+              "scheme": "pourtoi"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "web": {
+      "favicon": "./assets/pourtoise.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ac7c836e-00c5-4cc8-8521-7411a422e322"
+      }
+    },
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": ["./assets/fonts/pourtoi.ttf"]
+        }
+      ]
+    ]
+  }
+}

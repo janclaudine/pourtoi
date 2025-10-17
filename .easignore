@@ -1,0 +1,13 @@
+# System files
+.DS_Store
+.Trash
+*.log
+
+# Node / Expo caches
+node_modules/.cache
+.expo
+.expo-shared
+
+# Build artifacts
+ios/build
+android/build

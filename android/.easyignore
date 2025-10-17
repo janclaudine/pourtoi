@@ -1,0 +1,13 @@
+# Ignore system folders
+.DS_Store
+.Trash
+*.log
+
+# Ignore build artifacts
+ios/build
+android/build
+
+# Ignore caches
+node_modules/.cache
+.expo
+.expo-shared

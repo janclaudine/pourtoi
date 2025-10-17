@@ -1,3 +1,27 @@
+# Dependencies
+node_modules
+
+# Build artifacts
+android/.gradle
+android/build
+ios/build
+dist
+
+# Expo local files
+.expo
+.expo-shared
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# IDE/system files
+.DS_Store
+.idea
+.vscode
+
+# Test output
+coverage
 # System files
 .DS_Store
 .Trash
